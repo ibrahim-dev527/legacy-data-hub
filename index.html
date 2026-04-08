@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEGACY DATA HUB</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://js.paystack.co/v1/inline.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  font-family:'Poppins',sans-serif;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* ANIMATION */
+.fade-in{
+  opacity:0;
+  transform:translateY(30px);
+  animation:fadeUp 1s forwards;
+}
+@keyframes fadeUp{
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* HERO */
+.hero{
+  text-align:center;
+  padding:100px 20px;
+}
+.hero h1{
+  font-size:3rem;
+  background:linear-gradient(90deg,#00c6ff,#0072ff);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.hero p{
+  margin-top:10px;
+  opacity:0.8;
+}
+.btn{
+  margin-top:20px;
+  padding:14px 30px;
+  border:none;
+  border-radius:30px;
+  background:linear-gradient(90deg,#00c6ff,#0072ff);
+  color:#fff;
+  cursor:pointer;
+  transition:0.3s;
+}
+.btn:hover{transform:scale(1.05);}
+
+/* CARD */
+.container{
+  max-width:500px;
+  margin:40px auto;
+  padding:30px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(15px);
+  box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+input,select{
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+  border:none;
+  border-radius:10px;
+  outline:none;
+}
+
+.pay-btn{
+  width:100%;
+  margin-top:20px;
+  padding:15px;
+  border:none;
+  border-radius:10px;
+  background:#00c853;
+  color:#fff;
+  font-size:1rem;
+  cursor:pointer;
+  transition:0.3s;
+}
+.pay-btn:hover{transform:scale(1.05);}
+
+.price-box{
+  margin-top:10px;
+  font-weight:bold;
+  color:#00e676;
+}
+
+.info{
+  text-align:center;
+  margin-top:20px;
+  font-size:14px;
+}
+.warning{color:#ff5252}
+
+/* CHATBOT */
+#chatbot-btn{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#0072ff;
+  padding:15px;
+  border-radius:50%;
+  cursor:pointer;
+}
+
+#chatbot{
+  position:fixed;
+  bottom:90px;
+  right:20px;
+  width:320px;
+  height:420px;
+  background:#fff;
+  border-radius:15px;
+  display:none;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+#chat-header{
+  background:#0072ff;
+  color:#fff;
+  padding:10px;
+  text-align:center;
+}
+
+#chat-body{
+  flex:1;
+  padding:10px;
+  overflow-y:auto;
+  color:#000;
+}
+
+.msg{
+  padding:8px;
+  margin:5px 0;
+  border-radius:10px;
+}
+.user{background:#0072ff;color:#fff;}
+.bot{background:#eee;}
+
+#chat-input{
+  display:flex;
+}
+#chat-input input{
+  flex:1;
+  border:none;
+  padding:10px;
+}
+#chat-input button{
+  background:#0072ff;
+  border:none;
+  color:#fff;
+  padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hero fade-in">
+  <h1>LEGACY DATA HUB</h1>
+  <p>Fast, Affordable & Reliable Data Bundles</p>
+  <button class="btn" onclick="scrollToForm()">Buy Data</button>
+</div>
+
+<div class="container fade-in" id="form">
+  <h2>Buy Data Bundle</h2>
+
+  <select id="network" onchange="loadBundles()">
+    <option value="">Select Network</option>
+    <option value="MTN">MTN</option>
+    <option value="TELECEL">Telecel</option>
+    <option value="AIRTELTIGO">AirtelTigo</option>
+  </select>
+
+  <select id="bundle" onchange="showPrice()"></select>
+
+  <div class="price-box" id="priceBox"></div>
+
+  <input type="text" id="phone" placeholder="Phone Number">
+  <input type="email" id="email" placeholder="Email">
+
+  <button class="pay-btn" onclick="pay()">Pay Now</button>
+
+  <div class="info">
+    ⚡ Delivery: 4–30 minutes <br>
+    <span class="warning">⚠️ Only after payment confirmation</span>
+  </div>
+</div>
+
+<!-- CHATBOT -->
+<div id="chatbot-btn" onclick="toggleChat()">💬</div>
+
+<div id="chatbot">
+  <div id="chat-header">Support</div>
+  <div id="chat-body"></div>
+  <div id="chat-input">
+    <input type="text" id="chatText">
+    <button onclick="sendMsg()">Send</button>
+  </div>
+</div>
+
+<script>
+
+function scrollToForm(){
+  document.getElementById("form").scrollIntoView({behavior:"smooth"});
+}
+
+const plans={
+MTN:[
+["1GB",4.8],["2GB",9.8],["3GB",14.3],["4GB",22],["5GB",26],["6GB",29]
+],
+TELECEL:[
+["10GB",41],["15GB",57.85],["20GB",76.8],["25GB",93.75]
+],
+AIRTELTIGO:[
+["1GB",4.75],["2GB",9.25],["3GB",14.25],["4GB",17.5]
+]
+};
+
+function loadBundles(){
+  let net=document.getElementById("network").value;
+  let bundle=document.getElementById("bundle");
+  bundle.innerHTML="";
+  if(!net)return;
+
+  plans[net].forEach(p=>{
+    let opt=document.createElement("option");
+    opt.value=p[1];
+    opt.text=p[0]+" - ₵"+p[1];
+    bundle.appendChild(opt);
+  });
+}
+
+function showPrice(){
+  let val=document.getElementById("bundle").value;
+  document.getElementById("priceBox").innerText="Price: ₵"+val;
+}
+
+function pay(){
+  let amount=document.getElementById("bundle").value;
+  let email=document.getElementById("email").value;
+  let phone=document.getElementById("phone").value;
+  let network=document.getElementById("network").value;
+  let bundleText=document.getElementById("bundle").options[document.getElementById("bundle").selectedIndex].text;
+
+  if(!amount||!email||!phone||!network){
+    alert("Fill all fields");
+    return;
+  }
+
+  let handler=PaystackPop.setup({
+    key:"pk_live_8b9d5c666a57f0c2c1a5cb908083e50972b1e2aa",
+    email:email,
+    amount:amount*100,
+    currency:"GHS",
+
+    metadata:{
+      custom_fields:[
+        {display_name:"Phone",value:phone},
+        {display_name:"Network",value:network},
+        {display_name:"Bundle",value:bundleText}
+      ]
+    },
+
+    callback:function(){
+      alert("Payment successful!");
+
+      let msg=`Hello LEGACY DATA HUB, I just paid.\nNetwork: ${network}\nBundle: ${bundleText}\nPhone: ${phone}`;
+      let url="https://wa.me/233599821047?text="+encodeURIComponent(msg);
+
+      window.open(url,"_blank");
+    }
+  });
+
+  handler.openIframe();
+}
+
+/* CHATBOT */
+function toggleChat(){
+  let chat=document.getElementById("chatbot");
+  chat.style.display=chat.style.display==="flex"?"none":"flex";
+}
+
+function sendMsg(){
+  let input=document.getElementById("chatText");
+  let msg=input.value;
+  if(!msg)return;
+
+  addMsg(msg,"user");
+  input.value="";
+
+  setTimeout(()=>{
+    addMsg("Please contact WhatsApp: 0599821047","bot");
+  },800);
+}
+
+function addMsg(text,type){
+  let div=document.createElement("div");
+  div.className="msg "+type;
+  div.innerText=text;
+  document.getElementById("chat-body").appendChild(div);
+}
+
+</script>
+
+</body>
+</html>
